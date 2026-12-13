@@ -314,10 +314,19 @@ function readAacConfig(stbl) {
 
   const esds = esdsBoxes[0].data;
   const esDesc = readDescriptor(esds, 4);
-  assert(esDesc.tag === 3 && esds[esDesc.start + 2] === 0, 'Unsupported ES descriptor flags.');
+  assert(esDesc.tag === 3 && esDesc.end - esDesc.start >= 3, 'Invalid ES descriptor.');
+  const esFlags = esds[esDesc.start + 2];
+  let esBodyPos = esDesc.start + 3;
+  if (esFlags & 0x80) esBodyPos += 2; // streamDependenceFlag -> dependsOn_ES_ID
+  if (esFlags & 0x40) {               // URL_Flag -> URLlength + URLstring
+    assert(esBodyPos < esDesc.end, 'Truncated ES descriptor URL.');
+    esBodyPos += 1 + esds[esBodyPos];
+  }
+  if (esFlags & 0x20) esBodyPos += 2; // OCRstreamFlag -> OCR_ES_Id
+  assert(esBodyPos <= esDesc.end, 'Invalid ES descriptor flags.');
 
   const configs = [];
-  for (let pos = esDesc.start + 3; pos < esDesc.end;) {
+  for (let pos = esBodyPos; pos < esDesc.end;) {
     const d = readDescriptor(esds.subarray(0, esDesc.end), pos);
     if (d.tag === 4) {
       assert(d.end - d.start >= 13 && esds[d.start] === 0x40, 'Audio stream must be MPEG-4 AAC.');

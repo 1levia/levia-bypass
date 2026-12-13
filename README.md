@@ -35,4 +35,4 @@ node core/cli.mjs video1.mp4 video2.mp4
 
 ## Used In
 
-- [animora-skills](https://github.com/levialavender/animora-skills) — bundled directly into the Animora 2D & 3D AI video production skills.
+- [animora-skills](https://github.com/1levia/animora-skills) — bundled directly into the Animora 2D & 3D AI video production skills.
